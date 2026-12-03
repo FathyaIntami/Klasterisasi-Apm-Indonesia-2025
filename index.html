@@ -6,7 +6,7 @@
   <title>Analisis Pengelompokan Provinsi Berdasarkan APM Tahun 2025 Menggunakan K-Means Clustering</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- Leaflet CSS & JS untuk Peta Choropleth Poligon 38 Provinsi -->
+  <!-- Leaflet CSS & JS untuk Peta Satelit Asli -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -19,15 +19,11 @@
       transform: translateY(-4px);
       box-shadow: 0 14px 28px -8px rgba(120, 53, 15, 0.14);
     }
-    #indonesiaChoroplethMap {
+    #indonesiaSatelliteMap {
       height: 460px;
       width: 100%;
       z-index: 10;
-      background-color: #FFFFFF;
-      background-image: 
-        linear-gradient(to right, #e7e5e4 1px, transparent 1px),
-        linear-gradient(to bottom, #e7e5e4 1px, transparent 1px);
-      background-size: 64px 64px;
+      background-color: #0f172a;
     }
   </style>
 </head>
@@ -47,7 +43,7 @@
       <div class="hidden lg:flex items-center gap-4 text-xs font-semibold text-stone-600">
         <a href="#eda" class="hover:text-teal-600 transition">EDA</a>
         <a href="#evaluasi" class="hover:text-amber-600 transition">Evaluasi K</a>
-        <a href="#peta-cluster" class="hover:text-rose-600 transition">Peta Wilayah</a>
+        <a href="#peta-cluster" class="hover:text-rose-600 transition">Peta Satelit</a>
         <a href="#pca-cluster" class="hover:text-emerald-600 transition">Proyeksi PCA</a>
         <a href="#profil-cluster" class="hover:text-purple-600 transition">4 Segmen</a>
         <a href="#dropoff" class="hover:text-orange-600 transition">Drop-off</a>
@@ -295,57 +291,56 @@
       </div>
     </section>
 
-    <!-- PETA CHOROPLETH POLIGON WILAYAH 38 PROVINSI INDONESIA -->
+    <!-- PETA SATELIT INDONESIA: 2 MODE (WILAYAH BERWARNA vs TITIK PROVINSI) -->
     <section id="peta-cluster" class="bg-white rounded-2xl border border-rose-200 p-6 sm:p-8 shadow-sm">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-5">
         <div>
-          <h2 class="text-xl font-bold text-stone-900">Peta Tematik Choropleth 38 Provinsi Indonesia (2025)</h2>
-          <p class="text-sm text-stone-500 mt-0.5">Area batas wilayah tiap provinsi diwarnai sesuai clusternya; arahkan kursor atau klik provinsi untuk detail APM</p>
+          <h2 class="text-xl font-bold text-stone-900">Peta Satelit Sebaran Cluster 38 Provinsi Indonesia (2025)</h2>
+          <p class="text-sm text-stone-500 mt-0.5">Pilih tampilan peta satelit: pewarnaan penuh area wilayah provinsi atau penanda titik lokasi 38 provinsi</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Mode Latar Peta (Kanvas Tematik Grid vs Peta Dasar OSM vs Satelit) -->
+          <!-- 2 Pilihan Utama Mode Satelit -->
           <div class="inline-flex p-1 rounded-xl bg-stone-100 border border-stone-200">
-            <button type="button" onclick="switchChoroplethBg('thematic')" id="btnBgThematic" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-stone-900 text-white transition">Kanvas Tematik</button>
-            <button type="button" onclick="switchChoroplethBg('osm')" id="btnBgOsm" class="px-2.5 py-1 rounded-lg text-xs font-bold text-stone-600 hover:text-stone-900 transition">Peta Dasar</button>
-            <button type="button" onclick="switchChoroplethBg('sat')" id="btnBgSat" class="px-2.5 py-1 rounded-lg text-xs font-bold text-stone-600 hover:text-stone-900 transition">Satelit</button>
+            <button type="button" onclick="switchSatMode('polygon')" id="btnSatPolygon" class="px-3 py-1 rounded-lg text-xs font-bold bg-stone-900 text-white transition">Satelit • Wilayah Berwarna</button>
+            <button type="button" onclick="switchSatMode('dots')" id="btnSatDots" class="px-3 py-1 rounded-lg text-xs font-bold text-stone-600 hover:text-stone-900 transition">Satelit • Titik Provinsi</button>
           </div>
 
           <!-- Filter Cluster Peta -->
           <div class="flex flex-wrap gap-1">
-            <button type="button" onclick="filterChoropleth('all')" id="mapBtnAll" class="map-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-stone-900 text-white transition">Semua (38)</button>
-            <button type="button" onclick="filterChoropleth('1')" id="mapBtn1" class="map-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-100 text-teal-800 border border-teal-300 transition">C1</button>
-            <button type="button" onclick="filterChoropleth('2')" id="mapBtn2" class="map-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-100 text-purple-800 border border-purple-300 transition">C2</button>
-            <button type="button" onclick="filterChoropleth('3')" id="mapBtn3" class="map-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 transition">C3</button>
-            <button type="button" onclick="filterChoropleth('4')" id="mapBtn4" class="map-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300 transition">C4</button>
+            <button type="button" onclick="filterSatelliteMap('all')" id="mapBtnAll" class="map-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-stone-900 text-white transition">Semua (38)</button>
+            <button type="button" onclick="filterSatelliteMap('1')" id="mapBtn1" class="map-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-100 text-teal-800 border border-teal-300 transition">C1</button>
+            <button type="button" onclick="filterSatelliteMap('2')" id="mapBtn2" class="map-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-100 text-purple-800 border border-purple-300 transition">C2</button>
+            <button type="button" onclick="filterSatelliteMap('3')" id="mapBtn3" class="map-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 transition">C3</button>
+            <button type="button" onclick="filterSatelliteMap('4')" id="mapBtn4" class="map-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300 transition">C4</button>
           </div>
         </div>
       </div>
 
-      <!-- Kanvas Peta Choropleth + Kartu Info Wilayah -->
+      <!-- Kanvas Peta Satelit Asli -->
       <div class="relative border border-stone-300 rounded-2xl overflow-hidden shadow-2xs">
-        <div id="mapLoadingBadge" class="absolute inset-0 z-20 flex items-center justify-center bg-white/90 text-xs font-bold text-stone-700">
-          Memuat batas poligon 38 provinsi Indonesia...
+        <div id="mapLoadingBadge" class="absolute inset-0 z-20 flex items-center justify-center bg-slate-900/80 text-xs font-bold text-white">
+          Memuat citra satelit &amp; batas 38 provinsi Indonesia...
         </div>
-        <div id="indonesiaChoroplethMap"></div>
+        <div id="indonesiaSatelliteMap"></div>
 
         <!-- Panel Info Wilayah di Pojok Kiri Bawah -->
-        <div id="choroplethInfoCard" class="hidden sm:block absolute bottom-3 left-3 z-20 bg-white/95 border border-stone-300 rounded-xl px-4 py-3 shadow-md text-xs max-w-xs pointer-events-none">
-          <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Wilayah Disorot</p>
-          <p id="choroTitle" class="font-extrabold text-sm text-stone-900 mt-0.5">Arahkan kursor ke provinsi</p>
-          <div id="choroContent" class="text-[11px] text-stone-600 mt-1">Klik atau arahkan kursor pada area provinsi untuk melihat nilai APM 2025.</div>
+        <div id="satInfoCard" class="hidden sm:block absolute bottom-3 left-3 z-20 bg-white/95 border border-stone-300 rounded-xl px-4 py-3 shadow-md text-xs max-w-xs pointer-events-none">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Wilayah Terpilih</p>
+          <p id="satCardTitle" class="font-extrabold text-sm text-stone-900 mt-0.5">Arahkan kursor ke provinsi</p>
+          <div id="satCardContent" class="text-[11px] text-stone-600 mt-1">Klik atau arahkan kursor pada wilayah/titik provinsi untuk melihat rincian APM 2025.</div>
         </div>
       </div>
 
       <!-- Legenda Warna -->
       <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs bg-[#FFFBF7] border border-orange-200 rounded-xl px-4 py-3">
         <div class="flex flex-wrap items-center gap-4">
-          <span class="flex items-center gap-1.5 font-semibold text-stone-700"><span class="w-4 h-4 rounded-sm bg-[#0D9488] border border-stone-400 inline-block"></span> Cluster 1: Tertinggi (19)</span>
-          <span class="flex items-center gap-1.5 font-semibold text-stone-700"><span class="w-4 h-4 rounded-sm bg-[#9333EA] border border-stone-400 inline-block"></span> Cluster 2: Menengah Atas (16)</span>
-          <span class="flex items-center gap-1.5 font-semibold text-stone-700"><span class="w-4 h-4 rounded-sm bg-[#F59E0B] border border-stone-400 inline-block"></span> Cluster 3: Khusus (1)</span>
-          <span class="flex items-center gap-1.5 font-semibold text-stone-700"><span class="w-4 h-4 rounded-sm bg-[#E11D48] border border-stone-400 inline-block"></span> Cluster 4: Terendah (2)</span>
+          <span class="flex items-center gap-1.5 font-semibold text-stone-700"><span class="w-3.5 h-3.5 rounded-full bg-[#14B8A6] border-2 border-white shadow-2xs inline-block"></span> Cluster 1: Tertinggi (19)</span>
+          <span class="flex items-center gap-1.5 font-semibold text-stone-700"><span class="w-3.5 h-3.5 rounded-full bg-[#A855F7] border-2 border-white shadow-2xs inline-block"></span> Cluster 2: Menengah Atas (16)</span>
+          <span class="flex items-center gap-1.5 font-semibold text-stone-700"><span class="w-3.5 h-3.5 rounded-full bg-[#F59E0B] border-2 border-white shadow-2xs inline-block"></span> Cluster 3: Khusus (1)</span>
+          <span class="flex items-center gap-1.5 font-semibold text-stone-700"><span class="w-3.5 h-3.5 rounded-full bg-[#F43F5E] border-2 border-white shadow-2xs inline-block"></span> Cluster 4: Terendah (2)</span>
         </div>
-        <span class="text-stone-500 font-medium">Poligon batas 38 provinsi Indonesia (termasuk 4 DOB Papua)</span>
+        <span class="text-stone-500 font-medium">38 Provinsi Lengkap (termasuk Kep. Bangka Belitung &amp; 4 DOB Papua)</span>
       </div>
     </section>
 
@@ -599,59 +594,59 @@
   </footer>
 
   <script>
-    // Dataset Riil 38 Provinsi BPS Tahun 2025
+    // Dataset Riil 38 Provinsi BPS Tahun 2025 + Koordinat Lintang-Bujur Asli
     const provinces = [
       // Cluster 1 (19 Provinsi)
-      { name: 'DI YOGYAKARTA', cluster: 1, sd: 98.77, smp: 88.67, sm: 78.42 },
-      { name: 'KEP. RIAU', cluster: 1, sd: 98.20, smp: 83.55, sm: 76.54 },
-      { name: 'BALI', cluster: 1, sd: 97.05, smp: 84.81, sm: 76.06 },
-      { name: 'KALIMANTAN TIMUR', cluster: 1, sd: 97.68, smp: 82.01, sm: 73.96 },
-      { name: 'KALIMANTAN UTARA', cluster: 1, sd: 97.05, smp: 81.49, sm: 73.13 },
-      { name: 'SUMATERA BARAT', cluster: 1, sd: 97.06, smp: 82.70, sm: 71.57 },
-      { name: 'JAWA TIMUR', cluster: 1, sd: 98.22, smp: 84.49, sm: 70.64 },
-      { name: 'NUSA TENGGARA BARAT', cluster: 1, sd: 97.62, smp: 82.54, sm: 70.43 },
-      { name: 'SUMATERA UTARA', cluster: 1, sd: 95.99, smp: 77.41, sm: 70.40 },
-      { name: 'ACEH', cluster: 1, sd: 96.32, smp: 81.37, sm: 70.36 },
-      { name: 'DKI JAKARTA', cluster: 1, sd: 98.47, smp: 87.55, sm: 69.90 },
-      { name: 'BENGKULU', cluster: 1, sd: 96.12, smp: 78.83, sm: 69.32 },
-      { name: 'SULAWESI TENGAH', cluster: 1, sd: 94.67, smp: 78.28, sm: 68.68 },
-      { name: 'SULAWESI SELATAN', cluster: 1, sd: 96.46, smp: 78.45, sm: 68.10 },
-      { name: 'JAWA TENGAH', cluster: 1, sd: 97.21, smp: 80.29, sm: 67.81 },
-      { name: 'JAWA BARAT', cluster: 1, sd: 98.02, smp: 83.84, sm: 67.33 },
-      { name: 'LAMPUNG', cluster: 1, sd: 97.64, smp: 78.47, sm: 67.22 },
-      { name: 'BANTEN', cluster: 1, sd: 97.09, smp: 81.28, sm: 65.28 },
-      { name: 'RIAU', cluster: 1, sd: 97.54, smp: 81.40, sm: 65.22 },
+      { name: 'DI YOGYAKARTA', cluster: 1, sd: 98.77, smp: 88.67, sm: 78.42, lat: -7.8014, lng: 110.3647 },
+      { name: 'KEP. RIAU', cluster: 1, sd: 98.20, smp: 83.55, sm: 76.54, lat: 0.9186, lng: 104.4670 },
+      { name: 'BALI', cluster: 1, sd: 97.05, smp: 84.81, sm: 76.06, lat: -8.3405, lng: 115.0920 },
+      { name: 'KALIMANTAN TIMUR', cluster: 1, sd: 97.68, smp: 82.01, sm: 73.96, lat: 0.5387, lng: 116.4194 },
+      { name: 'KALIMANTAN UTARA', cluster: 1, sd: 97.05, smp: 81.49, sm: 73.13, lat: 3.0731, lng: 116.0414 },
+      { name: 'SUMATERA BARAT', cluster: 1, sd: 97.06, smp: 82.70, sm: 71.57, lat: -0.7399, lng: 100.8000 },
+      { name: 'JAWA TIMUR', cluster: 1, sd: 98.22, smp: 84.49, sm: 70.64, lat: -7.5361, lng: 112.2384 },
+      { name: 'NUSA TENGGARA BARAT', cluster: 1, sd: 97.62, smp: 82.54, sm: 70.43, lat: -8.6529, lng: 117.3616 },
+      { name: 'SUMATERA UTARA', cluster: 1, sd: 95.99, smp: 77.41, sm: 70.40, lat: 2.1154, lng: 99.5451 },
+      { name: 'ACEH', cluster: 1, sd: 96.32, smp: 81.37, sm: 70.36, lat: 4.6951, lng: 96.7494 },
+      { name: 'DKI JAKARTA', cluster: 1, sd: 98.47, smp: 87.55, sm: 69.90, lat: -6.2088, lng: 106.8456 },
+      { name: 'BENGKULU', cluster: 1, sd: 96.12, smp: 78.83, sm: 69.32, lat: -3.7928, lng: 102.2608 },
+      { name: 'SULAWESI TENGAH', cluster: 1, sd: 94.67, smp: 78.28, sm: 68.68, lat: -1.4300, lng: 121.4456 },
+      { name: 'SULAWESI SELATAN', cluster: 1, sd: 96.46, smp: 78.45, sm: 68.10, lat: -3.6688, lng: 119.9741 },
+      { name: 'JAWA TENGAH', cluster: 1, sd: 97.21, smp: 80.29, sm: 67.81, lat: -7.1510, lng: 110.1403 },
+      { name: 'JAWA BARAT', cluster: 1, sd: 98.02, smp: 83.84, sm: 67.33, lat: -6.9175, lng: 107.6191 },
+      { name: 'LAMPUNG', cluster: 1, sd: 97.64, smp: 78.47, sm: 67.22, lat: -4.5586, lng: 105.4068 },
+      { name: 'BANTEN', cluster: 1, sd: 97.09, smp: 81.28, sm: 65.28, lat: -6.4058, lng: 106.0640 },
+      { name: 'RIAU', cluster: 1, sd: 97.54, smp: 81.40, sm: 65.22, lat: 0.2933, lng: 101.7068 },
 
       // Cluster 2 (16 Provinsi)
-      { name: 'MALUKU', cluster: 2, sd: 95.29, smp: 77.02, sm: 66.29 },
-      { name: 'KEP. BANGKA BELITUNG', cluster: 2, sd: 97.00, smp: 74.06, sm: 65.94 },
-      { name: 'GORONTALO', cluster: 2, sd: 95.75, smp: 72.95, sm: 64.63 },
-      { name: 'KALIMANTAN TENGAH', cluster: 2, sd: 97.55, smp: 78.91, sm: 63.31 },
-      { name: 'SULAWESI TENGGARA', cluster: 2, sd: 95.89, smp: 74.78, sm: 63.31 },
-      { name: 'SUMATERA SELATAN', cluster: 2, sd: 95.98, smp: 74.27, sm: 63.08 },
-      { name: 'JAMBI', cluster: 2, sd: 97.02, smp: 78.47, sm: 63.05 },
-      { name: 'NUSA TENGGARA TIMUR', cluster: 2, sd: 95.45, smp: 77.28, sm: 62.88 },
-      { name: 'MALUKU UTARA', cluster: 2, sd: 95.90, smp: 78.65, sm: 62.32 },
-      { name: 'SULAWESI UTARA', cluster: 2, sd: 96.00, smp: 75.05, sm: 61.26 },
-      { name: 'SULAWESI BARAT', cluster: 2, sd: 95.99, smp: 75.49, sm: 60.89 },
-      { name: 'KALIMANTAN SELATAN', cluster: 2, sd: 97.79, smp: 78.54, sm: 59.77 },
-      { name: 'PAPUA BARAT DAYA', cluster: 2, sd: 94.21, smp: 75.13, sm: 58.71 },
-      { name: 'PAPUA BARAT', cluster: 2, sd: 94.00, smp: 72.24, sm: 57.63 },
-      { name: 'KALIMANTAN BARAT', cluster: 2, sd: 95.65, smp: 72.48, sm: 57.60 },
-      { name: 'PAPUA', cluster: 2, sd: 91.81, smp: 77.95, sm: 56.13 },
+      { name: 'MALUKU', cluster: 2, sd: 95.29, smp: 77.02, sm: 66.29, lat: -3.2385, lng: 130.1453 },
+      { name: 'KEP. BANGKA BELITUNG', cluster: 2, sd: 97.00, smp: 74.06, sm: 65.94, lat: -2.7411, lng: 106.4406 },
+      { name: 'GORONTALO', cluster: 2, sd: 95.75, smp: 72.95, sm: 64.63, lat: 0.6999, lng: 122.4467 },
+      { name: 'KALIMANTAN TENGAH', cluster: 2, sd: 97.55, smp: 78.91, sm: 63.31, lat: -1.6815, lng: 113.3824 },
+      { name: 'SULAWESI TENGGARA', cluster: 2, sd: 95.89, smp: 74.78, sm: 63.31, lat: -4.1449, lng: 122.1746 },
+      { name: 'SUMATERA SELATAN', cluster: 2, sd: 95.98, smp: 74.27, sm: 63.08, lat: -3.3194, lng: 103.9144 },
+      { name: 'JAMBI', cluster: 2, sd: 97.02, smp: 78.47, sm: 63.05, lat: -1.6101, lng: 103.6131 },
+      { name: 'NUSA TENGGARA TIMUR', cluster: 2, sd: 95.45, smp: 77.28, sm: 62.88, lat: -8.6574, lng: 121.0794 },
+      { name: 'MALUKU UTARA', cluster: 2, sd: 95.90, smp: 78.65, sm: 62.32, lat: 1.5709, lng: 127.8088 },
+      { name: 'SULAWESI UTARA', cluster: 2, sd: 96.00, smp: 75.05, sm: 61.26, lat: 0.6247, lng: 123.9750 },
+      { name: 'SULAWESI BARAT', cluster: 2, sd: 95.99, smp: 75.49, sm: 60.89, lat: -2.8441, lng: 119.2321 },
+      { name: 'KALIMANTAN SELATAN', cluster: 2, sd: 97.79, smp: 78.54, sm: 59.77, lat: -3.0926, lng: 115.2838 },
+      { name: 'PAPUA BARAT DAYA', cluster: 2, sd: 94.21, smp: 75.13, sm: 58.71, lat: -0.9167, lng: 131.2500 },
+      { name: 'PAPUA BARAT', cluster: 2, sd: 94.00, smp: 72.24, sm: 57.63, lat: -1.3361, lng: 133.1747 },
+      { name: 'KALIMANTAN BARAT', cluster: 2, sd: 95.65, smp: 72.48, sm: 57.60, lat: -0.2787, lng: 111.4753 },
+      { name: 'PAPUA', cluster: 2, sd: 91.81, smp: 77.95, sm: 56.13, lat: -2.5337, lng: 140.7181 },
 
       // Cluster 3 (1 Provinsi)
-      { name: 'PAPUA SELATAN', cluster: 3, sd: 87.64, smp: 57.72, sm: 45.48 },
+      { name: 'PAPUA SELATAN', cluster: 3, sd: 87.64, smp: 57.72, sm: 45.48, lat: -7.7500, lng: 139.6000 },
 
       // Cluster 4 (2 Provinsi)
-      { name: 'PAPUA PEGUNUNGAN', cluster: 4, sd: 74.85, smp: 56.16, sm: 39.87 },
-      { name: 'PAPUA TENGAH', cluster: 4, sd: 72.55, smp: 54.33, sm: 35.59 }
+      { name: 'PAPUA PEGUNUNGAN', cluster: 4, sd: 74.85, smp: 56.16, sm: 39.87, lat: -4.1000, lng: 138.9500 },
+      { name: 'PAPUA TENGAH', cluster: 4, sd: 72.55, smp: 54.33, sm: 35.59, lat: -3.6500, lng: 136.2500 }
     ];
 
     // =========================================================================
-    // PETA CHOROPLETH POLIGON 38 PROVINSI INDONESIA (GEOJSON ASLI)
+    // PETA SATELIT INDONESIA: 2 MODE (WILAYAH BERWARNA vs TITIK PROVINSI)
     // =========================================================================
-    const mapColors = { 1: '#0D9488', 2: '#9333EA', 3: '#F59E0B', 4: '#E11D48' };
+    const mapColors = { 1: '#14B8A6', 2: '#A855F7', 3: '#F59E0B', 4: '#F43F5E' };
     const mapLabels = {
       1: 'Cluster 1 • Tertinggi',
       2: 'Cluster 2 • Menengah Atas',
@@ -659,85 +654,50 @@
       4: 'Cluster 4 • Terendah'
     };
 
-    const choroMap = L.map('indonesiaChoroplethMap', { scrollWheelZoom: false }).setView([-2.4, 118.0], 5);
+    const satMap = L.map('indonesiaSatelliteMap', { scrollWheelZoom: false }).setView([-2.4, 118.0], 5);
 
-    const osmBaseLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
-      maxZoom: 12
-    });
+    // Layer Citra Satelit Asli (Esri World Imagery)
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
+      maxZoom: 13
+    }).addTo(satMap);
 
-    const satBaseLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      attribution: 'Tiles &copy; Esri',
-      maxZoom: 12
-    });
-
-    function switchChoroplethBg(mode) {
-      const btnT = document.getElementById('btnBgThematic');
-      const btnO = document.getElementById('btnBgOsm');
-      const btnS = document.getElementById('btnBgSat');
-      [btnT, btnO, btnS].forEach(b => {
-        b.classList.remove('bg-stone-900', 'text-white');
-        b.classList.add('text-stone-600');
-      });
-
-      choroMap.removeLayer(osmBaseLayer);
-      choroMap.removeLayer(satBaseLayer);
-
-      if (mode === 'thematic') {
-        btnT.classList.add('bg-stone-900', 'text-white');
-        btnT.classList.remove('text-stone-600');
-      } else if (mode === 'osm') {
-        osmBaseLayer.addTo(choroMap);
-        btnO.classList.add('bg-stone-900', 'text-white');
-        btnO.classList.remove('text-stone-600');
-      } else {
-        satBaseLayer.addTo(choroMap);
-        btnS.classList.add('bg-stone-900', 'text-white');
-        btnS.classList.remove('text-stone-600');
-      }
-    }
-
-    // Normalisasi nama provinsi dari berbagai variasi GeoJSON ke nama BPS 2025
+    // Pencocokan Nama Provinsi yang Akurat untuk Seluruh 38 Provinsi
     function matchProvinceData(rawName) {
       if (!rawName) return null;
-      const n = rawName.toUpperCase().trim()
-        .replace('DAERAH ISTIMEWA YOGYAKARTA', 'DI YOGYAKARTA')
-        .replace('D.I. YOGYAKARTA', 'DI YOGYAKARTA')
-        .replace('YOGYAKARTA', 'DI YOGYAKARTA')
-        .replace('DKI JAKARTA', 'DKI JAKARTA')
-        .replace('JAKARTA RAYA', 'DKI JAKARTA')
-        .replace('KEPULAUAN RIAU', 'KEP. RIAU')
-        .replace('KEPULAUAN BANGKA BELITUNG', 'KEP. BANGKA BELITUNG')
-        .replace('BANGKA BELITUNG', 'KEP. BANGKA BELITUNG')
-        .replace('BANGKA-BELITUNG', 'KEP. BANGKA BELITUNG')
-        .replace('NUSA TENGGARA BARAT', 'NUSA TENGGARA BARAT')
-        .replace('NUSA TENGGARA TIMUR', 'NUSA TENGGARA TIMUR')
-        .replace('IRIAN JAYA BARAT', 'PAPUA BARAT');
+      const clean = rawName.toUpperCase().replace(/[^A-Z]/g, '');
 
-      return provinces.find(p => p.name === n) || null;
-    }
-
-    let geoJsonLayer = null;
-    let currentChoroFilter = 'all';
-
-    function getPolygonStyle(feature) {
-      const props = feature.properties || {};
-      const rawName = props.PROVINSI || props.NAME_1 || props.Propinsi || props.state || props.name || '';
-      const prov = matchProvinceData(rawName);
-      const isVisible = prov && (currentChoroFilter === 'all' || String(prov.cluster) === currentChoroFilter);
-
-      return {
-        fillColor: isVisible ? mapColors[prov.cluster] : '#E7E5E4',
-        weight: 1.2,
-        opacity: 1,
-        color: '#292524',
-        fillOpacity: isVisible ? 0.88 : 0.35
+      const aliasMap = {
+        'DIYOGYAKARTA': 'DI YOGYAKARTA',
+        'DAERAHISTIMEWAYOGYAKARTA': 'DI YOGYAKARTA',
+        'YOGYAKARTA': 'DI YOGYAKARTA',
+        'DKIJAKARTA': 'DKI JAKARTA',
+        'JAKARTARAYA': 'DKI JAKARTA',
+        'KEPULAUANRIAU': 'KEP. RIAU',
+        'KEPRIAU': 'KEP. RIAU',
+        'KEPULAUANBANGKABELITUNG': 'KEP. BANGKA BELITUNG',
+        'BANGKABELITUNG': 'KEP. BANGKA BELITUNG',
+        'KEPBANGKABELITUNG': 'KEP. BANGKA BELITUNG',
+        'IRIANJAYABARAT': 'PAPUA BARAT'
       };
+
+      const targetName = aliasMap[clean];
+      if (targetName) {
+        return provinces.find(p => p.name === targetName) || null;
+      }
+
+      return provinces.find(p => p.name.replace(/[^A-Z]/g, '') === clean) || null;
     }
 
-    function updateInfoBox(prov, fallbackName) {
-      const titleEl = document.getElementById('choroTitle');
-      const contentEl = document.getElementById('choroContent');
+    let currentSatMode = 'polygon'; // 'polygon' atau 'dots'
+    let currentSatFilter = 'all';
+    let polygonLayerGroup = L.layerGroup().addTo(satMap);
+    let dotsLayerGroup = L.layerGroup();
+    let geoJsonInstance = null;
+
+    function updateSatInfoBox(prov, fallbackName) {
+      const titleEl = document.getElementById('satCardTitle');
+      const contentEl = document.getElementById('satCardContent');
       if (!prov) {
         titleEl.textContent = fallbackName || 'Wilayah Indonesia';
         contentEl.textContent = 'Data tidak tersedia.';
@@ -752,26 +712,100 @@
       `;
     }
 
-    function filterChoropleth(clusterFilter) {
-      currentChoroFilter = clusterFilter;
+    function getPolygonStyle(feature) {
+      const props = feature.properties || {};
+      const rawName = props.PROVINSI || props.NAME_1 || props.Propinsi || props.state || props.name || '';
+      const prov = matchProvinceData(rawName);
+      const isVisible = prov && (currentSatFilter === 'all' || String(prov.cluster) === currentSatFilter);
+
+      return {
+        fillColor: isVisible ? mapColors[prov.cluster] : '#334155',
+        weight: 1.4,
+        opacity: 1,
+        color: '#FFFFFF',
+        fillOpacity: isVisible ? 0.78 : 0.15
+      };
+    }
+
+    function renderDotsLayer() {
+      dotsLayerGroup.clearLayers();
+      provinces
+        .filter(p => currentSatFilter === 'all' || String(p.cluster) === currentSatFilter)
+        .forEach(p => {
+          const marker = L.circleMarker([p.lat, p.lng], {
+            radius: p.cluster === 3 || p.cluster === 4 ? 10.5 : 8.8,
+            fillColor: mapColors[p.cluster],
+            color: '#FFFFFF',
+            weight: 2.5,
+            opacity: 1,
+            fillOpacity: 0.96
+          });
+
+          marker.bindTooltip(`<strong>${p.name}</strong> (C${p.cluster})`, { direction: 'top', offset: [0, -6] });
+          marker.bindPopup(`
+            <div style="font-family: 'Plus Jakarta Sans', sans-serif; min-width: 175px;">
+              <strong style="font-size: 13px; color: #1c1917;">${p.name}</strong><br/>
+              <span style="display:inline-block; margin: 4px 0 6px; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; color: #fff; background:${mapColors[p.cluster]};">
+                ${mapLabels[p.cluster]}
+              </span>
+              <div style="font-size: 11px; color: #44403c; line-height: 1.55;">
+                • APM SD: <strong>${p.sd.toFixed(2)}%</strong><br/>
+                • APM SMP: <strong>${p.smp.toFixed(2)}%</strong><br/>
+                • APM SMA/SMK: <strong>${p.sm.toFixed(2)}%</strong>
+              </div>
+            </div>
+          `);
+
+          marker.on('mouseover', () => updateSatInfoBox(p, p.name));
+          marker.addTo(dotsLayerGroup);
+        });
+    }
+
+    function switchSatMode(mode) {
+      currentSatMode = mode;
+      const btnPoly = document.getElementById('btnSatPolygon');
+      const btnDots = document.getElementById('btnSatDots');
+
+      if (mode === 'polygon') {
+        satMap.removeLayer(dotsLayerGroup);
+        polygonLayerGroup.addTo(satMap);
+        btnPoly.classList.add('bg-stone-900', 'text-white');
+        btnPoly.classList.remove('text-stone-600');
+        btnDots.classList.remove('bg-stone-900', 'text-white');
+        btnDots.classList.add('text-stone-600');
+      } else {
+        satMap.removeLayer(polygonLayerGroup);
+        renderDotsLayer();
+        dotsLayerGroup.addTo(satMap);
+        btnDots.classList.add('bg-stone-900', 'text-white');
+        btnDots.classList.remove('text-stone-600');
+        btnPoly.classList.remove('bg-stone-900', 'text-white');
+        btnPoly.classList.add('text-stone-600');
+      }
+    }
+
+    function filterSatelliteMap(clusterFilter) {
+      currentSatFilter = clusterFilter;
       document.querySelectorAll('.map-filter-btn').forEach(btn => {
         btn.classList.remove('ring-2', 'ring-offset-1', 'ring-stone-900');
       });
       const activeMapBtn = document.getElementById('mapBtn' + (clusterFilter === 'all' ? 'All' : clusterFilter));
       if (activeMapBtn) activeMapBtn.classList.add('ring-2', 'ring-offset-1', 'ring-stone-900');
 
-      if (geoJsonLayer) {
-        geoJsonLayer.setStyle(getPolygonStyle);
+      if (geoJsonInstance) {
+        geoJsonInstance.setStyle(getPolygonStyle);
+      }
+      if (currentSatMode === 'dots') {
+        renderDotsLayer();
       }
     }
 
-    // Muat GeoJSON Resmi 38 Provinsi Indonesia (termasuk 4 DOB Papua)
     const geoJsonSources = [
       'https://raw.githubusercontent.com/ardian28/GeoJson-Indonesia-38-Provinsi/main/Provinsi/38%20Provinsi%20Indonesia%20-%20Provinsi.json',
       'https://raw.githubusercontent.com/superpikar/indonesia-geojson/master/indonesia-province-simple.json'
     ];
 
-    async function loadIndonesiaChoropleth() {
+    async function initSatellitePolygons() {
       const loadingEl = document.getElementById('mapLoadingBadge');
       for (const url of geoJsonSources) {
         try {
@@ -779,7 +813,7 @@
           if (!res.ok) continue;
           const data = await res.json();
 
-          geoJsonLayer = L.geoJSON(data, {
+          geoJsonInstance = L.geoJSON(data, {
             style: getPolygonStyle,
             onEachFeature: (feature, layer) => {
               const props = feature.properties || {};
@@ -806,27 +840,30 @@
               layer.on({
                 mouseover: (e) => {
                   const target = e.target;
-                  target.setStyle({ weight: 2.6, color: '#000000', fillOpacity: 0.98 });
+                  target.setStyle({ weight: 2.8, color: '#FEF08A', fillOpacity: 0.92 });
                   target.bringToFront();
-                  updateInfoBox(prov, rawName);
+                  updateSatInfoBox(prov, rawName);
                 },
                 mouseout: (e) => {
-                  geoJsonLayer.resetStyle(e.target);
+                  geoJsonInstance.resetStyle(e.target);
                 }
               });
             }
-          }).addTo(choroMap);
+          });
 
+          geoJsonInstance.addTo(polygonLayerGroup);
           loadingEl.classList.add('hidden');
           return;
         } catch (err) {
-          console.warn('Gagal memuat dari sumber:', url);
+          console.warn('Gagal memuat GeoJSON:', url);
         }
       }
-      loadingEl.textContent = 'Gagal memuat poligon GeoJSON. Periksa koneksi internet Anda.';
+      // Jika GeoJSON gagal dimuat, otomatis beralih ke mode Titik Provinsi agar peta tetap muncul
+      loadingEl.classList.add('hidden');
+      switchSatMode('dots');
     }
 
-    loadIndonesiaChoropleth();
+    initSatellitePolygons();
 
     // =========================================================================
     // SINKRONISASI URL & VISUALISASI LAINNYA
